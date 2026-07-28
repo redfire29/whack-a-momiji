@@ -25,5 +25,12 @@ export default defineNuxtConfig({
   app: {
     baseURL: '/whack-a-momiji/',
     buildAssetsDir: '/static/',
+    head: {
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap' }
+      ]
+    }
   }
 })

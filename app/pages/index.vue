@@ -1,80 +1,79 @@
 <template lang="pug">
 div(
-  class="relative h-[100dvh] w-full flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 select-none custom-cursor font-sans text-slate-800"
+  class="relative h-[100dvh] w-full flex flex-col items-center justify-center overflow-hidden bg-slate-900 retro-grid select-none custom-cursor font-pixel text-white"
   :class="{ 'animate-subtle-shake': isShaking }"
 )
-  // 現代化背景裝飾 (抽象形狀)
-  div(class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-300 mix-blend-multiply filter blur-[80px] opacity-40 animate-blob pointer-events-none")
-  div(class="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-indigo-300 mix-blend-multiply filter blur-[80px] opacity-40 animate-blob animation-delay-2000 pointer-events-none")
-  div(class="absolute bottom-[-20%] left-[20%] w-[60vw] h-[60vw] rounded-full bg-emerald-200 mix-blend-multiply filter blur-[100px] opacity-40 animate-blob animation-delay-4000 pointer-events-none")
-  
-  // 主遊戲毛玻璃容器 (Glassmorphism)
+  // 主遊戲街機框體
   div(
-    class="relative w-[95%] sm:w-full max-w-[650px] bg-white/40 backdrop-blur-xl border border-white/60 rounded-[40px] shadow-[0_8px_32px_rgba(0,0,0,0.08)] p-6 sm:p-8 z-10 flex flex-col justify-between"
+    class="relative w-[95%] sm:w-full max-w-[650px] bg-green-800 border-[6px] border-indigo-500 rounded-lg shadow-[0_0_30px_rgba(99,102,241,0.5)] p-6 sm:p-8 z-10 flex flex-col justify-between"
   )
-    // 頂部資訊列 (簡約清爽)
+    // 頂部資訊列 (街機計分板)
     div(
-      class="flex justify-between items-center bg-white/50 backdrop-blur-md p-4 sm:px-8 rounded-3xl mb-8 shadow-[0_4px_16px_rgba(0,0,0,0.04)] border border-white/60"
+      class="flex justify-between items-center bg-slate-900 border-b-4 border-indigo-500/50 p-4 sm:px-8 mb-8"
     )
       // 分數
       div(class="flex flex-col items-start")
-        span(class="text-slate-400 font-semibold text-sm tracking-wider uppercase mb-1") Score
-        span(class="text-indigo-600 text-3xl sm:text-4xl font-black tabular-nums") {{ score }}
+        span(class="text-sky-400 text-[10px] sm:text-xs tracking-widest uppercase mb-2 drop-shadow-[0_0_5px_rgba(56,189,248,0.8)]") SCORE
+        span(class="text-green-400 text-lg sm:text-xl tabular-nums drop-shadow-[0_0_8px_rgba(74,222,128,0.8)]") {{ score }}
       
       // 標題
       div(class="text-center hidden sm:block")
         h1(
-          class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-sky-500 tracking-tight"
-        ) Whack A Momiji
+          class="text-sm sm:text-base text-yellow-300 tracking-tight drop-shadow-[0_0_10px_rgba(253,224,71,0.8)] leading-snug"
+        ) WHACK A<br>MOMIJI
         
       // 時間
       div(class="flex flex-col items-end")
-        span(class="text-slate-400 font-semibold text-sm tracking-wider uppercase mb-1") Time
+        span(class="text-sky-400 text-[10px] sm:text-xs tracking-widest uppercase mb-2 drop-shadow-[0_0_5px_rgba(56,189,248,0.8)]") TIME
         span(
-          class="text-slate-700 text-3xl sm:text-4xl font-black tabular-nums transition-colors duration-300"
-          :class="{ 'text-rose-500': countdown <= 3 && startOn }"
+          class="text-green-400 text-lg sm:text-xl tabular-nums transition-colors duration-300 drop-shadow-[0_0_8px_rgba(74,222,128,0.8)]"
+          :class="{ 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]': countdown <= 3 && startOn }"
         ) {{ countdown }}
         
-    // 手機版標題 (放在資訊列下方)
+    // 手機版標題
     div(class="text-center sm:hidden mb-6 mt-[-10px]")
-      h1(class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-sky-500 tracking-tight") Whack A Momiji
+      h1(class="text-xs text-yellow-300 tracking-tight drop-shadow-[0_0_10px_rgba(253,224,71,0.8)]") WHACK A MOMIJI
 
     // 遊戲區域
     div(
       class="grid grid-cols-3 gap-3 sm:gap-5 relative mt-2"
     )
-      // 動態飄浮數字容器 (Floating Text - UI modern化)
+      // 動態飄浮數字與擊中文字 (Retro style)
       div(
         v-for="msg in floatingMessages"
         :key="msg.id"
         :id="'float-' + msg.id"
-        class="absolute z-50 font-black text-4xl sm:text-5xl pointer-events-none tracking-tight opacity-100 filter"
-        :class="msg.score > 0 ? 'text-green-500 drop-shadow-[0_2px_4px_rgba(0,128,0,0.8)] [text-shadow:0px_0px_6px_#fff,-1px_-1px_0_#fff,1px_-1px_0_#fff,-1px_1px_0_#fff,1px_1px_0_#fff,2px_2px_0_#065f46]' : 'text-red-600 drop-shadow-[0_2px_4px_rgba(255,0,0,0.8)] [text-shadow:0px_0px_6px_#fff,-1px_-1px_0_#fff,1px_-1px_0_#fff,-1px_1px_0_#fff,1px_1px_0_#fff,2px_2px_0_#991b1b]'"
-        :style="{ left: msg.x + 'px', top: msg.y + 'px' }"
-      ) {{ msg.score > 0 ? '+' : '' }}{{ msg.score }}
+        class="absolute z-50 flex flex-col items-center justify-center pointer-events-none opacity-100 font-pixel w-[100px] text-center"
+        :style="{ left: msg.x + 'px', top: msg.y + 'px', transform: 'translateX(-50%)' }"
+      ) 
+        div(
+          v-if="msg.text"
+          class="text-sm sm:text-base mb-1 transform rotate-[-5deg]"
+          :class="msg.score > 0 ? 'text-yellow-400 [text-shadow:2px_2px_0_#000,-2px_-2px_0_#000,2px_-2px_0_#000,-2px_2px_0_#000,4px_4px_0_#ef4444]' : 'text-red-500 [text-shadow:2px_2px_0_#000,-2px_-2px_0_#000,2px_-2px_0_#000,-2px_2px_0_#000,4px_4px_0_#fff]'"
+        ) {{ msg.text }}
+        div(
+          class="text-[10px] sm:text-xs"
+          :class="msg.score > 0 ? 'text-green-400 [text-shadow:2px_2px_0_#000,-2px_-2px_0_#000,2px_-2px_0_#000,-2px_2px_0_#000]' : 'text-red-500 [text-shadow:2px_2px_0_#000,-2px_-2px_0_#000,2px_-2px_0_#000,-2px_2px_0_#000]'"
+        ) {{ msg.score > 0 ? '+' : '' }}{{ msg.score }}
 
       div(
         v-for="(momiji, index) in momijiList",
         class="aspect-square relative group",
         :class="{ 'z-30': index > 2, 'z-40': index > 5}"
       )
-        // 坑洞背景 (簡化陰影)
+        // 坑洞背景 (像素網格底)
         div(
-          class="z-0 absolute w-full bottom-[5%] left-0 pointer-events-none scale-[1.05] opacity-90 drop-shadow-sm"
+          class="z-0 absolute w-[105%] left-[-2.5%] bottom-[5%] h-[40%] rounded-[100%] border-4 border-indigo-900 bg-[radial-gradient(#4f46e5_2px,transparent_2px)] [background-size:12px_12px] opacity-80 pointer-events-none shadow-[inset_0_0_20px_#000]"
+        )
+        // 坑洞底部黑洞
+        div(
+          class="z-0 absolute w-full bottom-[5%] left-0 pointer-events-none scale-[1.05] drop-shadow-[0_0_10px_#000]"
         )
           img(src="~/assets/img/burrow-bg.png", draggable="false")
-        
-        // 擊中特效 (優化為柔和光暈，不再那麼刺眼)
-        div(
-          v-if="momiji.showHitSpark"
-          class="absolute inset-x-0 bottom-[10%] h-[60%] z-50 flex items-center justify-center pointer-events-none"
-        )
-          div(class="absolute w-[80%] aspect-square bg-sky-200/60 rounded-full blur-xl scale-150 transition-all duration-200 ease-out")
-          div(class="w-full text-center text-4xl transform -translate-y-4 filter drop-shadow-lg opacity-80 animate-[ping_0.3s_ease-out_forwards]") ✨
 
         // 坑洞前景 (遮罩用)
         div(
-          class="z-20 absolute w-full bottom-[5%] left-0 pointer-events-none scale-[1.05] opacity-90 drop-shadow-sm"
+          class="z-20 absolute w-full bottom-[5%] left-0 pointer-events-none scale-[1.05] drop-shadow-[0_0_10px_#000]"
         )
           img(src="~/assets/img/burrow.png", draggable="false")
 
@@ -88,57 +87,54 @@ div(
             v-if="momiji.role == 'momiji'"
             class="relative w-full h-full flex items-end justify-center pb-1"
           )
-            img(src="~/assets/img/momiji.png", draggable="false", v-if="!momiji.whack", class="w-[90%] drop-shadow-md transition-transform")
-            img(src="~/assets/img/momiji-whack.png", draggable="false", v-else, class="w-[90%] drop-shadow-md filter brightness-90 scale-95")
+            img(src="~/assets/img/momiji.png", draggable="false", v-if="!momiji.whack", class="w-[90%] filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] transition-transform")
+            img(src="~/assets/img/momiji-whack.png", draggable="false", v-else, class="w-[90%] filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] brightness-90 scale-95")
             
           // Neru
           div(
             v-else-if="momiji.role == 'neru'"
             class="relative w-full h-full flex items-end justify-center pb-1"
           )
-            img(src="~/assets/img/neru.png", draggable="false", v-if="!momiji.whack", class="w-[90%] drop-shadow-md transition-transform")
-            img(src="~/assets/img/neru-whack.png", draggable="false", v-else, class="w-[90%] drop-shadow-md filter brightness-90 scale-95")
+            img(src="~/assets/img/neru.png", draggable="false", v-if="!momiji.whack", class="w-[90%] filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] transition-transform")
+            img(src="~/assets/img/neru-whack.png", draggable="false", v-else, class="w-[90%] filter drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] brightness-90 scale-95")
             
           // Staff
           div(
             v-else-if="momiji.role == 'staff'"
             class="relative w-full h-full flex items-end justify-center pb-1"
           )
-            img(src="~/assets/img/staff.jpg", draggable="false", v-if="!momiji.whack", class="w-[80%] rounded-full border-4 border-white shadow-md transition-transform")
-            img(src="~/assets/img/staff.jpg", draggable="false", v-else, class="w-[80%] rounded-full border-4 border-rose-400 shadow-md grayscale-[0.8] scale-95 brightness-90")
+            img(src="~/assets/img/staff.jpg", draggable="false", v-if="!momiji.whack", class="w-[80%] rounded-full border-[4px] border-white shadow-[0_0_15px_#ef4444] transition-transform")
+            img(src="~/assets/img/staff.jpg", draggable="false", v-else, class="w-[80%] rounded-full border-[4px] border-white grayscale-[0.8] scale-95 brightness-90")
 
-    // 開始按鈕與規則覆蓋層 (現代感)
+    // 開始按鈕與規則覆蓋層 (街機感)
     transition(name="fade")
       div(
         v-if="!startOn"
-        class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-xl rounded-[40px]"
+        class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/90 rounded-lg border-4 border-indigo-500/30"
       )
         // 遊戲結束時顯示結算分數
         div(
           v-if="hasPlayed"
-          class="flex flex-col items-center mb-8"
+          class="flex flex-col items-center mb-12"
         )
-          h2(class="text-slate-500 font-bold text-xl tracking-widest uppercase mb-2") 本次得分
-          div(class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-sky-400 drop-shadow-md mb-4") {{ score }}
+          h2(class="text-sky-400 text-sm sm:text-base tracking-widest uppercase mb-4 [text-shadow:2px_2px_0_#000]") FINAL SCORE
+          div(class="text-2xl sm:text-4xl text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.8)] mb-4") {{ score }}
           
-        // （已依需求隱藏了首頁的公開計分規則）
-        // 可以放置一個簡單的遊戲標題或是歡迎文字
         div(
           v-else
-          class="mb-8 flex flex-col items-center"
+          class="mb-12 flex flex-col items-center"
         )
-          div(class="text-6xl text-center mb-4 filter drop-shadow-md animate-bounce") 🔨
-          h2(class="text-slate-700 font-bold text-2xl tracking-widest uppercase text-center") 準備好打地鼠了嗎？
+          div(class="text-5xl text-center mb-6 animate-bounce") 👾
+          h2(class="text-yellow-300 text-sm sm:text-base tracking-widest uppercase text-center leading-loose drop-shadow-[0_0_8px_rgba(253,224,71,0.6)]") GET READY<br>TO WHACK
 
-        // 現代感層級的開始按鈕 (加入 disabled 防連點)
+        // 街機閃爍文字開始按鈕
         button(
           :disabled="isCoolingDown"
-          class="group relative px-12 py-5 font-bold text-xl sm:text-2xl text-white tracking-widest rounded-full shadow-[0_10px_25px_rgba(79,70,229,0.4)] transition-all overflow-hidden"
-          :class="isCoolingDown ? 'bg-slate-400 cursor-not-allowed shadow-none scale-95 opacity-80' : 'bg-indigo-600 active:scale-95 hover:bg-indigo-500 hover:shadow-[0_15px_35px_rgba(79,70,229,0.5)] cursor-pointer'"
+          class="group relative px-6 py-4 font-pixel text-[10px] sm:text-xs text-white tracking-widest border-2 border-white bg-transparent transition-all outline-none"
+          :class="isCoolingDown ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white hover:text-black hover:shadow-[0_0_20px_#fff] animate-[pulse_1.5s_infinite] cursor-pointer'"
           @click="setWhackTime"
         ) 
-          span(class="relative z-10") {{ hasPlayed ? '再玩一次' : '開始遊戲' }}
-          div(class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer")
+          span(class="relative z-10") {{ hasPlayed ? 'INSERT COIN TO CONTINUE' : 'PRESS START' }}
 </template>
 
 <script setup>
@@ -180,10 +176,13 @@ const isShaking = ref(false);
 const floatingMessages = ref([]);
 let msgId = 0;
 
+const comicTexts = ['BAM!', 'POW!', 'ZAP!', 'WHACK!', 'BOOM!'];
+
 const showFloatingScore = (score, x, y) => {
   const id = msgId++;
-  // 固定在游標上方偏右一點產生，避免擋住地鼠本身，不加亂數免得分散
-  floatingMessages.value.push({ id, score, x: x - 20, y: y - 50 });
+  const text = score > 0 ? comicTexts[useRandom(0, comicTexts.length - 1)] : 'OUCH!';
+  
+  floatingMessages.value.push({ id, score, text, x, y });
 
   nextTick(() => {
     const el = document.getElementById(`float-${id}`);
@@ -379,6 +378,23 @@ useHead({
   cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><g transform="rotate(-40 24 24)"><text y="40" font-size="40" style="filter: drop-shadow(1px 2px 0 rgba(0,0,0,0.2))">🔨</text></g></svg>') 5 25, auto;
 }
 
+/* 復古網格背景 (Retro Grid) */
+.retro-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(99, 102, 241, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.2) 1px, transparent 1px);
+  position: relative;
+}
+.retro-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 30%, #0f172a 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 /* 減弱後的螢幕微震動 */
 @keyframes subtle-shake {
   0% { transform: translate(1px, 1px) rotate(0deg); }
@@ -389,31 +405,6 @@ useHead({
 }
 .animate-subtle-shake {
   animation: subtle-shake 0.1s ease-in-out both;
-}
-
-/* 漸變按鈕閃爍效果 */
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
-}
-.animate-shimmer {
-  animation: shimmer 1.5s infinite;
-}
-
-/* 裝飾背景 Blob 動畫 */
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-.animate-blob {
-  animation: blob 7s infinite;
-}
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-.animation-delay-4000 {
-  animation-delay: 4s;
 }
 
 /* Vue Transition */

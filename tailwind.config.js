@@ -7,7 +7,9 @@ module.exports = {
   theme: {
     extend: {
       screens: {},
-      fontFamily: {},
+      fontFamily: {
+        pixel: ['"Press Start 2P"', 'monospace'],
+      },
       keyframes: {},
     },
   },
