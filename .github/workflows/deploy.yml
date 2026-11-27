@@ -12,13 +12,13 @@ permissions:
   pages: write
   id-token: write
 
-# 允許同一時間只有一次並發部署，避免衝突
+# 允許同一時間只有一次並發部署，但不中斷進行中的部署
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build_and_deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -49,6 +49,14 @@ jobs:
         with:
           path: './dist' # Astro 預設的靜態檔案輸出目錄
 
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
