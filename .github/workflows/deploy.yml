@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,22 +32,22 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate static files
-        run: pnpm run generate # 產生 Nuxt 的靜態檔案，將會放置於 .output/public 目錄
+      - name: Build static files
+        run: pnpm run build # 產生 Astro 的靜態檔案，將會放置於 dist 目錄
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
-        
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './.output/public' # Nuxt3 預設的靜態檔案輸出目錄
+          path: './dist' # Astro 預設的靜態檔案輸出目錄
 
       - name: Deploy to GitHub Pages
         id: deployment
